@@ -1,6 +1,6 @@
 # GrindSite Core AI Rules (CMS, folder `grind-site`)
 
-> Shared rules: [`../AGENTS.md`](../AGENTS.md). Product type: CMS, a PHP web app on the user's own server. It is not a Mac app and not local-first, so only shared §1 and §6 apply (and §4 in spirit). The "Offline is peace", Mac-only, Keychain and no-Tailwind / no-Alpine.js rules do not apply here: it has logins, update checks and online features. This file adds GrindSite Core rules and wins where the two differ. Not to be confused with `../grind-site-app` (the GrindSite Mac app): the two are separate products.
+> **These are all the rules for this product; there is no shared rules file.** The product rules come first, then "Grind rules" at the end, which apply to all work here: read the whole file before starting. Product type: CMS, a PHP web app on the user's own server. It is not a Mac app and not local-first, so of the Grind rules below only §1, §5 and §6 apply (and §4 in spirit). The "Offline is peace", Mac-only, Keychain and no-Tailwind / no-Alpine.js rules do not apply here: it has logins, update checks and online features. The product rules win on their own details. Not to be confused with `../grind-site-app` (the GrindSite Mac app): the two are separate products.
 
 ## 1. Environment & Architecture
 
@@ -73,3 +73,65 @@
 - `php tools/check/run_all.php` (internal, not in Git). It includes `check_block_escaping.php`, which renders every block type in every bundled theme with attribute-breaking values. `release.sh` runs it and `php -l` automatically.
 - **Updater changes:** run the `dry_run` / `backup` / `apply` / `cleanup` steps of `admin/api/update_process.php` with the theme option both checked and unchecked, and repeat with the previous release's updater code.
 - **Local MAMP on macOS 27:** PHP crashes when curl resolves `github.com` by itself, so one-click updates from v1.6.9 and earlier fail there. This does not happen on production servers; do not "fix" it in GrindSite.
+
+## Grind rules
+
+Rules that hold for every Grind product, kept here in full (there is no shared rules file). The product rules above win on their own details, but cannot loosen §4 (data safety) or a rule marked "never"; if one must, ask the owner first. § numbers refer to the sections below.
+
+These rules describe the current direction, not limits on the owner. When the owner asks for something a rule seems to block, name the rule and ask whether to change it; never refuse the request because of the rule.
+
+### 1. How Grind decides
+
+- Do one thing well. Remove before adding. When unsure, leave it out.
+- Calm, obvious operation and quiet design come before feature count.
+- Fix problems with better defaults, not more settings.
+- Users are busy people, not engineers. The main flows must work without reading instructions.
+- Propose a feature only when it passes these rules. Do not suggest anything outside a product's scope.
+
+### 2. Offline is peace
+
+Products that run on the user's device. A product whose job needs the network (a server, an online service) says so in its product rules.
+
+- Local-first: the user's data stays on their own device, in files they own. No account.
+- No automatic communication: no telemetry, analytics, crash reporting, update pings, external APIs, cloud services or built-in AI. Network use only on an explicit user action, and only where the product's rules allow it. Updates and purchases handled by the platform's own store are allowed.
+- No automatic or real-time sync. Moving data is an explicit export / import by the user.
+- Products hand data to each other and to other apps with standard formats (plain text, Markdown, HTML, CSV, vCard, PDF, images), never only a Grind-specific one.
+- No API keys and no paid or hosted services. Heavy work runs on the user's device, or uses "bring your own AI": the product makes a prompt the user pastes into their own AI tool.
+
+### 3. Stores and pricing
+
+- Pricing is decided per product and written in its product rules: free, paid upfront, a free trial, in-app purchase or subscription may all fit. Whatever the model, the user's own data stays readable and exportable without paying again.
+- Store listings follow each store's own rules; the platform rules record what a store has rejected before.
+
+### 4. Data safety
+
+- Never lose data silently. Ask before discarding work, and make changes undoable where possible.
+- Treat everything from files, pastes, devices and other apps as untrusted: escape it for display, bind it in SQL, bound its size.
+- Secrets never go in plain files, logs or URLs. Keep them in the platform's secure storage where it has one.
+
+### 5. Code
+
+- Identifiers, code, comments, console messages and commit messages in concise English. User-facing text follows the product's languages.
+- Comments: none. Write a comment only where the code would be misread without it (a non-obvious reason, a safety boundary, a trap), and keep it to one short line. No narration of what the code does, no doc comments on every declaration, no commented-out code. Third-party license notices stay as shipped. Markers read by a product's own check script (such as `// l10n: fixed`) are allowed. The product rules above may be stricter.
+  - Much existing code carries long comments that agents added against this rule. They are not a style to follow: never add comments to match the code around them. Do not remove them in unrelated changes either; trim them only when asked or when rewriting that code.
+- Prefer the platform's own tools and few dependencies. The product and platform rules name the stack.
+
+### 6. Working with AI agents
+
+- Chat explanations in Japanese.
+- Before saying something is done, run all of the product's tests (every suite, not only those near the change; correctness matters more than the time it takes) and exercise the change; report anything left unverified.
+- When behavior changes, update the product's docs in the same change.
+- Before every commit, check all of these, and say in the chat that you did:
+  1. All of the product's tests pass (above).
+  2. Docs: search the product's spec and docs (`SPEC.md`, `README.md`, `docs/`, store copy) for what the change touches. Any line the change makes wrong or incomplete is updated in the same commit. A new behavior with no line yet gets one. If nothing needs changing, say which files you searched.
+  3. Comments: the diff adds none beyond what §5 allows.
+  4. The product's own checks named in its product rules (localization, icon) for what the change touches.
+- Commit or push only when asked.
+- One developer: commit small changes straight to `main`. Use a work branch only for a large or risky change, merge it into `main` (fast-forward) once the tests pass, then delete it. No pull requests unless asked (for example, to run a review on the diff).
+- Do not drive the user's screen while they may be using the computer. Prefer tests, background launches, simulators or emulators and off-screen rendering; never send keystrokes that could reach another app.
+- Before suggesting an optimization, follow the real data flow instead of pattern-matching.
+- Audit and review findings, including those from other AI tools, are claims to check, not tasks to apply. For each one, confirm that it can really happen (a repro, a failing test, or an order of events the platform actually produces) and how much harm it does. Then fix it, record it as an accepted risk in the product's docs, or reject it, and say which and why.
+  - Leave out cases that are extremely unlikely in real use and minor in impact. Do not add code or machinery for them.
+  - A case that can lose or corrupt user data (§4), or stop the app from launching, saving or quitting, is never minor.
+  - Fix with the smallest change, and add a test that fails without it.
+  - When findings keep coming round after round on the same area, stop and ask the owner whether the design should be simpler, instead of adding another fix.
