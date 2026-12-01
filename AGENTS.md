@@ -108,6 +108,7 @@ Products that run on the user's device. A product whose job needs the network (a
 - Never lose data silently. Ask before discarding work, and make changes undoable where possible.
 - Treat everything from files, pastes, devices and other apps as untrusted: escape it for display, bind it in SQL, bound its size.
 - Secrets never go in plain files, logs or URLs. Keep them in the platform's secure storage where it has one.
+- Secrets follow macOS itself (decided 2026-12-01, owner's fixed rule, every Grind app): what another app marks on the pasteboard as concealed or transient (the nspasteboard.org types, which the system's own clipboard history also leaves out) is not kept or shown. Decide by those markers only, never by content: no guessing passwords or other secrets from the text, no masking, no warnings about what was copied, and never stop the user copying or pasting in other apps. An app that seems to read and judge what it holds looks unsafe.
 
 ### 5. Code
 
