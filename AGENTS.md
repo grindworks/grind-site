@@ -2,7 +2,7 @@
 
 > **The owner makes the rules, not the AI (2026-12-03).** Most lines here are short notes an AI wrote down from what the owner decided at a given time. A note is not a rule the AI can hold against the owner. Never cite a note to push back on what the owner asks, and never read a one-line note wider than the owner meant: a "not now" stays "not now". When a note seems to block a request, or its scope is unclear, say which note and ask the owner. Never over-generalize a one-off instruction or a single-app decision into a permanent series-wide prohibition (owner, 2026-12-07). Good apps and games come first; if a note gets in the way of a better product, propose dropping it.
 
-> **These are all the rules for this product; there is no shared rules file.** The product rules come first, then "Grind rules" at the end, which apply to all work here: read the whole file before starting. Product type: CMS, a PHP web app on the user's own server. It is not a Mac app and not local-first, so of the Grind rules below only §1, §5 and §6 apply (and §4 in spirit). The "Offline is peace", Mac-only, Keychain and no-Tailwind / no-Alpine.js rules do not apply here: it has logins, update checks and online features. The product rules win on their own details. Not to be confused with `../grind-site-app` (the GrindSite Mac app): the two are separate products.
+> **These are all the rules for this product; there is no shared rules file.** The product rules come first, then "Grind rules" at the end, which apply to all work here: read the whole file before starting. Product type: CMS, a PHP web app on the user's own server. It is not a Mac app and not local-first, so of the Grind rules below only §1, §5, §6 and §7 apply (and §4 in spirit). The "Offline is peace", Mac-only, Keychain and no-Tailwind / no-Alpine.js rules do not apply here: it has logins, update checks and online features. The product rules win on their own details. Not to be confused with `../grind-site-app` (the GrindSite Mac app): the two are separate products.
 
 ## 1. Environment & Architecture
 
@@ -78,7 +78,7 @@
 
 ## Grind rules
 
-Rules that hold for every Grind product, kept here in full (there is no shared rules file). The product rules above win on their own details, but cannot loosen §4 (data safety) or a rule marked "never"; if one must, ask the owner first. § numbers refer to the sections below.
+Rules that hold for every Grind product, kept here in full (there is no shared rules file). The product rules above win on their own details, but cannot loosen §4 (data safety), security, store and platform requirements, or a decision the owner has dated; if one must, ask the owner first. Everything else records the current choice: follow it in the work, and propose a better one when you see it. § numbers refer to the sections below.
 
 These rules describe the current direction, not limits on the owner. When the owner asks for something a rule seems to block, name the rule and ask whether to change it; never refuse the request because of the rule.
 
@@ -109,7 +109,6 @@ These rules describe the current direction, not limits on the owner. When the ow
 - Never lose data silently. Ask before discarding work, and make changes undoable where possible.
 - Treat everything from files, pastes, devices and other apps as untrusted: escape it for display, bind it in SQL, bound its size.
 - Secrets never go in plain files, logs or URLs. Keep them in the platform's secure storage where it has one.
-- Secrets follow macOS itself (decided 2026-12-01, owner's fixed rule, every Grind app): what another app marks on the pasteboard as concealed or transient (the nspasteboard.org types, which the system's own clipboard history also leaves out) is not kept or shown. Decide by those markers only, never by content: no guessing passwords or other secrets from the text, no masking, no warnings about what was copied, and never stop the user copying or pasting in other apps. An app that seems to read and judge what it holds looks unsafe.
 
 ### 5. Code
 
@@ -138,3 +137,15 @@ These rules describe the current direction, not limits on the owner. When the ow
   - A case that can lose or corrupt user data (§4), or stop the app from launching, saving or quitting, is never minor.
   - Fix with the smallest change, and add a test that fails without it.
   - When findings keep coming round after round on the same area, stop and ask the owner whether the design should be simpler, instead of adding another fix.
+
+### 7. Translation
+
+Default across the series (decided 2026-12-02): Grind apps read as one family in each language, and as the operating system itself does.
+
+- Use the system's own words in each language (Apple's current UI and support pages on Apple platforms): menus, keys, the Trash, Quick Look. Check them there rather than guessing.
+- Address the user as the system does: German `du` (never `Sie`), French `vous`, Spanish `tú` (Spain), Portuguese `você` (Brazil). Menu items, buttons and labels take the infinitive or a plain noun, not an address.
+- An app's own term never uses the system's name for one of its places or features in that language. GrindFiles' desk is not the Desktop: `Arbeitstisch`, `table de travail`, `bancada`, never `Schreibtisch`, `bureau` or Portuguese `mesa` (Spanish `mesa` is fine: there the Desktop is `Escritorio`).
+- One word per thing across the whole series (owner, 2026-12-05): new or changed text takes its word from `~/Developer/Grinds/grind-template/glossary.json` where the glossary has one, in each language the product ships.
+- One term per idea in an app, the same in messages, help tags and Shortcuts phrases. Menu commands named in a sentence are quoted, with each language's quotes: “…” (en, es, pt), „…“ (de), « … » (fr), 「…」 (ja).
+- Never build sentences from pieces in code: counts use the catalog's plural variations, a list of names uses a localized separator, and text appended to a sentence carries its own leading space in languages that need one.
+- The same source text with two meanings gets two keys (GrindFiles' 移動 was both Move and Go).
