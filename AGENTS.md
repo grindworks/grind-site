@@ -48,7 +48,7 @@ GrindSite Core is a CMS in PHP that users install on their own server. It is not
 - **Security in every layer:** repeated checks are intended, so never report or remove them as redundant. Prepared statements always. Escape at output with `h()`, translations in attributes included (`h(_t('key'))`). Remote requests only through `grinds_fetch_url()` or `grinds_download_file()`. Read "Security Rules Learned from Audits" in `docs/ai/this-app.md` before touching output, uploads, sessions or requests.
 - **Interface:** Alpine.js for behavior, Tailwind for style, icons from `assets/img/sprite.svg`. No layout shifts. `install.php` stays a single file.
 - **Languages:** admin text uses snake_case keys; theme text uses natural English phrases as keys. Core comments are English only; plugins and user configuration may be bilingual.
-- **Releases:** only when the owner asks, with `./bin/release.sh`, and after reading "Updates & Releases" in `docs/ai/this-app.md`. Installed sites read `update.json` on `main`, so a push there can reach users at once. Updates never delete files, and the installed version performs them.
+- **Releases:** only when the owner asks, with `./bin/release.sh`, and after reading "Updates & Releases" in `docs/ai/this-app.md`. Installed sites read `update.json` on `main`, so a push there can reach users at once. Being asked to push is the approval for that push; a release needs its own request. Updates never delete files, and the installed version performs them.
 - Checks: `php tools/check/run_all.php` and `php -l` on changed files.
 
 <!-- shared:core -->
@@ -63,7 +63,7 @@ Details and reasons: `docs/ai/web.md`, under the same headings. Open the section
 
 ### 2. Offline is peace
 
-- The motto is about a calm life and owning your tools. It is not a ban on the network.
+- The motto is about a calm life and owning your tools. It is not a ban on the network. The motto itself may be used anywhere, headlines included.
 - Never claim a product never connects or works 100% offline (完全オフライン, 通信しない, "no network"). Say what is true: where the data is kept, and that nothing is sent behind the user's back.
 
 ### 3. Pricing and wording
@@ -87,7 +87,7 @@ Details and reasons: `docs/ai/web.md`, under the same headings. Open the section
 
 - Talk to the owner in Japanese, in plain words.
 - Before saying something is done: run the checks that cover the change and try the change itself in a browser, Safari as well as Chrome. Run every check before a release, and when the change reaches widely or touches how data is saved, moved or deleted. A commit of documents only needs none.
-- Checking layout, text and languages is the AI's job. Look at the screens yourself in the languages and widths the change could break. Desktop widths come first; keep phone layouts working, but propose no phone-only polish unless asked.
+- Checking layout, text and languages is the AI's job. Look at the screens yourself in the languages and widths the change could break. Desktop widths come first; fix a phone layout that cannot be used and report it, but propose no phone-only polish unless asked.
 - Update the docs a change makes wrong, in the same commit.
 - Fix with the smallest change. Add a test or check when the fault would do harm if it came back.
 - When asked to commit, use small commits on `main`. No pull requests unless asked.
