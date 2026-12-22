@@ -13,6 +13,9 @@ extract($ctx);
 $isPresentation = false;
 if (isset($GLOBALS['pageData']['post']['content_decoded']['blocks']) && is_array($GLOBALS['pageData']['post']['content_decoded']['blocks'])) {
   foreach ($GLOBALS['pageData']['post']['content_decoded']['blocks'] as $block) {
+    if (($block['type'] ?? '') === 'password_protect') {
+      break;
+    }
     if (($block['type'] ?? '') === 'embed') {
       $isPresentation = true;
       break;

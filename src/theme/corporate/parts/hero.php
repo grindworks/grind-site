@@ -26,10 +26,17 @@ $isFixed = !empty($hConf['fixed_bg']);
 $title = $hConf['title'] ?? '';
 $sub = $hConf['subtext'] ?? '';
 $overlayOpacity = isset($hConf['overlay_opacity']) ? (int)$hConf['overlay_opacity'] : 60;
-$btnText = $hConf['button_text'] ?? '';
-$btnLink = $hConf['button_link'] ?? '';
-if (preg_match('/^\s*javascript:/i', $btnLink)) {
-  $btnLink = '#';
+
+// Configure buttons.
+$buttons = [];
+if (!empty($hConf['button_text']) && !empty($hConf['button_link'])) {
+  $buttons[] = [
+    'text' => $hConf['button_text'],
+    'url' => $hConf['button_link'],
+    'style' => 'primary'
+  ];
+} elseif (!empty($hConf['buttons']) && is_array($hConf['buttons'])) {
+  $buttons = $hConf['buttons'];
 }
 
 // Define base classes.
@@ -88,10 +95,23 @@ $altText = h($title ?: ($pageData['post']['title'] ?? ''));
         <p class="drop-shadow-sm mb-6 font-medium text-slate-100 text-lg md:text-xl tracking-wide"><?= nl2br(h($sub)) ?></p>
       <?php endif; ?>
 
-      <?php if ($btnText && $btnLink): ?>
-        <a href="<?= resolve_url($btnLink) ?>" class="inline-block bg-white hover:bg-slate-100 shadow-lg px-8 py-3 rounded-full font-bold text-slate-900 transition-all hover:-translate-y-1 transform">
-          <?= h($btnText) ?>
-        </a>
+      <?php if (!empty($buttons)): ?>
+        <div class="flex sm:flex-row flex-col justify-center items-center gap-4">
+          <?php foreach ($buttons as $btn):
+            if (empty($btn['text'])) continue;
+            $btnLink = $btn['url'] ?? '#';
+            if (preg_match('/^\s*javascript:/i', $btnLink)) {
+              $btnLink = '#';
+            }
+            $btnStyle = (($btn['style'] ?? 'primary') === 'primary')
+              ? 'bg-white hover:bg-slate-100 shadow-lg text-slate-900'
+              : 'border-2 border-white hover:bg-slate-800 text-white';
+          ?>
+            <a href="<?= h(resolve_url($btnLink)) ?>" class="inline-block px-8 py-3 rounded-full font-bold transition-all hover:-translate-y-1 transform <?= $btnStyle ?>">
+              <?= h($btn['text']) ?>
+            </a>
+          <?php endforeach; ?>
+        </div>
       <?php endif; ?>
     </div>
   </div>

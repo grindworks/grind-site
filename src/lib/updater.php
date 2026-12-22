@@ -103,7 +103,10 @@ class GrindsUpdater
 
     for ($i = 0; $i < $zip->numFiles; $i++) {
       $stat = $zip->statIndex($i);
-      if ($stat === false) continue;
+      if ($stat === false) {
+        $zip->close();
+        throw new Exception("Failed to read the ZIP package.");
+      }
 
       $totalSize += $stat['size'];
       if ($totalSize > $maxTotalSize) {
@@ -129,17 +132,16 @@ class GrindsUpdater
 
         // Stream extraction to prevent memory issues and timeouts
         $fpStream = $zip->getStream($filename);
-        if ($fpStream !== false) {
-          $dest = @fopen($target, 'wb');
-          if ($dest) {
-            stream_copy_to_stream($fpStream, $dest);
-            fclose($dest);
-          } else {
-            fclose($fpStream);
-            $zip->close();
-            throw new Exception("Failed to write extracted file: " . $safeFilename);
-          }
-          fclose($fpStream);
+        $dest = $fpStream !== false ? @fopen($target, 'wb') : false;
+        $written = $dest ? @stream_copy_to_stream($fpStream, $dest) : false;
+        $closed = $dest && fclose($dest);
+        if ($fpStream !== false) fclose($fpStream);
+
+        // A full disk cuts the file short without an error, so compare the size
+        clearstatcache(true, $target);
+        if (!$closed || $written !== $stat['size'] || @filesize($target) !== $stat['size']) {
+          $zip->close();
+          throw new Exception("Failed to write extracted file: " . $safeFilename);
         }
       }
     }
@@ -332,6 +334,7 @@ class GrindsUpdater
                 throw new Exception("Failed to rename new file over old: " . $relPath);
               }
             } else {
+              @unlink($tempNew); // cleanup
               throw new Exception("Failed to copy new file: " . $relPath);
             }
           }

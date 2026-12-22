@@ -12,8 +12,8 @@ if (function_exists('grinds_set_high_load_mode')) {
   grinds_set_high_load_mode();
 }
 
-// Check permissions
-if (!current_user_can('manage_tools')) {
+// The package holds the whole database and config.php, so tools access alone is not enough
+if (!current_user_can('manage_settings') || !current_user_can('manage_tools')) {
   $action = $_POST['action'] ?? $_GET['action'] ?? '';
   if ($action === 'download') {
     grinds_clean_output_buffer();

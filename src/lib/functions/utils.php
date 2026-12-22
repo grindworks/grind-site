@@ -2150,6 +2150,10 @@ if (!function_exists('grinds_extract_author_from_content')) {
     {
         if (!empty($contentData['blocks'])) {
             foreach ($contentData['blocks'] as $block) {
+                // Blocks after the password block are not public
+                if (($block['type'] ?? '') === 'password_protect') {
+                    break;
+                }
                 if (($block['type'] ?? '') === 'author' && !empty($block['data']['name'])) {
                     return [
                         'name' => html_entity_decode(strip_tags($block['data']['name']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),

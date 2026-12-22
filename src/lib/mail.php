@@ -34,6 +34,56 @@ class SimpleMailer
         $this->allowSelfSigned = isset($config['smtp_allow_self_signed']) ? (bool)$config['smtp_allow_self_signed'] : (bool)get_option('smtp_allow_self_signed', false);
     }
 
+    /** Whether a public form is sending to an address that the visitor typed, such as an auto-reply. */
+    private static function isVisitorAddress(string $to): bool
+    {
+        // The admin area defines GRINDS_ENABLE_MIGRATIONS and sends only to its own users
+        if (PHP_SAPI === 'cli' || defined('GRINDS_ENABLE_MIGRATIONS') || !empty($_SESSION['admin_logged_in'])) {
+            return false;
+        }
+        $own = array_map(
+            static fn($key) => strtolower(trim((string)get_option($key, ''))),
+            ['contact_recipient_email', 'smtp_admin_email']
+        );
+        return !in_array(strtolower(trim($to)), $own, true);
+    }
+
+    /** Count a mail to a visitor, and refuse it over the limit per client or for the whole site. */
+    private static function allowVisitorMail(): bool
+    {
+        $limits = ['window' => 3600, 'per_client' => 5, 'per_site' => 30];
+        $limits = (array)apply_filters('grinds_visitor_mail_limits', $limits) + $limits;
+
+        $dir = ROOT_PATH . '/data/tmp';
+        if (!grinds_secure_dir($dir)) return false;
+        $fp = @fopen($dir . '/visitor_mail.json', 'c+');
+        if (!$fp) return false;
+        if (!flock($fp, LOCK_EX)) {
+            fclose($fp);
+            return false;
+        }
+
+        $now = time();
+        $client = hash_hmac('sha256', get_client_ip(), defined('APP_KEY') ? APP_KEY : ROOT_PATH);
+        $sent = json_decode((string)stream_get_contents($fp), true);
+        $sent = array_values(array_filter(
+            is_array($sent) ? $sent : [],
+            static fn($row) => is_array($row) && count($row) === 2 && $now - (int)$row[0] < (int)$limits['window']
+        ));
+        $fromClient = count(array_filter($sent, static fn($row) => $row[1] === $client));
+
+        $allowed = count($sent) < (int)$limits['per_site'] && $fromClient < (int)$limits['per_client'];
+        if ($allowed) {
+            $sent[] = [$now, $client];
+            $json = (string)json_encode($sent);
+            // Mail that cannot be counted is not sent
+            $allowed = rewind($fp) && ftruncate($fp, 0) && fwrite($fp, $json) === strlen($json) && fflush($fp);
+        }
+        flock($fp, LOCK_UN);
+        fclose($fp);
+        return $allowed;
+    }
+
     /** Send email. */
     public function send(string $to, string $subject, string $body, string $replyTo = '')
     {
@@ -41,6 +91,10 @@ class SimpleMailer
         $cleanTo = str_replace(["\r", "\n"], '', $to);
         $cleanSubject = str_replace(["\r", "\n"], '', $subject);
         $cleanReplyTo = str_replace(["\r", "\n"], '', $replyTo);
+
+        if (self::isVisitorAddress($cleanTo) && !self::allowVisitorMail()) {
+            throw new Exception('Too many emails to visitors. This one was not sent.');
+        }
 
         // Fallback to PHP mail
         if (empty($this->host)) {

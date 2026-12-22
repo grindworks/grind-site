@@ -1545,10 +1545,13 @@ class FileManager
 
             // Scan banners
             try {
-                $stmt = $pdo->query("SELECT image_url, html_code FROM banners");
+                $stmt = $pdo->query("SELECT image_url, link_url, html_code FROM banners");
                 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                     if (!empty($row['image_url'])) {
                         $used_files[] = self::normalizeDbPath($row['image_url']);
+                    }
+                    if (!empty($row['link_url'])) {
+                        $used_files[] = self::normalizeDbPath($row['link_url']);
                     }
                     if (!empty($row['html_code'])) {
                         self::extractPathsFromContent($row['html_code'], $used_files);
@@ -1861,7 +1864,8 @@ class FileManager
                 $fuzzySearch('categories', ['meta_data'], 'category');
                 $fuzzySearch('widgets', ['content', 'settings'], 'widget');
                 $fuzzySearch('settings', ['value'], 'settings');
-                $fuzzySearch('banners', ['html_code'], 'banner');
+                $fuzzySearch('banners', ['html_code', 'link_url'], 'banner');
+                $fuzzySearch('nav_menus', ['url'], 'menu');
             }
         }
 

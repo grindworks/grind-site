@@ -16,6 +16,18 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
 require_once __DIR__ . '/../lib/sample_data.php';
 
 /**
+ * Save one option, or stop so that a failed save is never reported as saved
+ */
+if (!function_exists('grinds_save_option')) {
+  function grinds_save_option(string $key, mixed $value, ?bool $autoload = null): void
+  {
+    if (!update_option($key, $value, $autoload)) {
+      throw new Exception(_t('err_settings_save_failed'));
+    }
+  }
+}
+
+/**
  * Save options
  */
 if (!function_exists('grinds_save_settings_from_post')) {
@@ -31,11 +43,11 @@ if (!function_exists('grinds_save_settings_from_post')) {
           $val = strip_tags((string)$val);
         }
 
-        update_option($k, trim((string)$val));
+        grinds_save_option($k, trim((string)$val));
       }
     }
     foreach ($checkboxes as $k) {
-      update_option($k, isset($_POST[$k]) ? '1' : '0');
+      grinds_save_option($k, isset($_POST[$k]) ? '1' : '0');
     }
   }
 }
@@ -485,10 +497,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newVal = grinds_process_image_upload($pdo, $fk, get_option($fk), ['delete_field' => $deleteKey]);
 
             if ($newVal !== get_option($fk)) {
-              update_option($fk, $newVal);
+              grinds_save_option($fk, $newVal);
               if ($fk === 'admin_logo' && $newVal === '') {
-                update_option('admin_show_site_name', '1');
-                update_option('admin_show_logo_login', '0');
+                grinds_save_option('admin_show_site_name', '1');
+                grinds_save_option('admin_show_logo_login', '0');
               }
             }
           }
@@ -513,12 +525,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               $val = 1;
             if ($val > 100)
               $val = 100;
-            update_option('posts_per_page', $val);
+            grinds_save_option('posts_per_page', $val);
           }
 
           $tz = $_POST['timezone'] ?? 'UTC';
           if (in_array($tz, DateTimeZone::listIdentifiers())) {
-            update_option('timezone', $tz);
+            grinds_save_option('timezone', $tz);
           } else {
             throw new Exception(_t('invalid_timezone_selected'));
           }
@@ -539,10 +551,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
           // Save maintenance
           if (isset($_POST['maintenance_title'])) {
-            update_option('maintenance_title', trim(Routing::getString($_POST, 'maintenance_title')));
+            grinds_save_option('maintenance_title', trim(Routing::getString($_POST, 'maintenance_title')));
           }
           if (isset($_POST['maintenance_message'])) {
-            update_option('maintenance_message', trim(Routing::getString($_POST, 'maintenance_message')));
+            grinds_save_option('maintenance_message', trim(Routing::getString($_POST, 'maintenance_message')));
           }
 
           // Handle toggle
@@ -578,7 +590,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           grinds_save_settings_from_post(['site_theme', 'admin_layout', 'admin_skin'], ['disable_external_assets']);
 
           if ($oldTheme !== get_option('site_theme')) {
-            update_option('last_ssg_export', '');
+            grinds_save_option('last_ssg_export', '');
           }
 
           if (isset($_POST['admin_skin']) && $_POST['admin_skin'] === 'custom') {
@@ -609,7 +621,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $val = strip_tags($val);
               }
 
-              update_option($ck, trim($val));
+              grinds_save_option($ck, trim($val));
             }
           }
           $pdo->commit();
@@ -694,7 +706,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (file_put_contents($filePath, $jsonContent) === false) {
           throw new Exception(_t('failed_to_save_skin_file'));
         }
-        update_option('admin_skin', $skinName);
+        grinds_save_option('admin_skin', $skinName);
         set_flash(_t('skin_saved_successfully', $skinName));
         break;
 
@@ -736,7 +748,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           }
 
           // Switch theme
-          update_option('site_theme', $newTheme);
+          grinds_save_option('site_theme', $newTheme);
         } catch (Exception $e) {
           // Cleanup failure
           grinds_delete_tree(ROOT_PATH . '/theme/' . $newTheme);
@@ -956,7 +968,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       case 'update_permissions':
         $redirectTab = 'users';
         $perms = $_POST['perms'] ?? [];
-        update_option('editor_permissions', json_encode($perms, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_IGNORE));
+        grinds_save_option('editor_permissions', json_encode($perms, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_IGNORE));
         set_flash(_t('msg_saved'));
         break;
 
@@ -968,7 +980,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           grinds_save_settings_from_post(['smtp_host', 'smtp_user', 'smtp_port', 'smtp_encryption', 'smtp_from', 'smtp_admin_email', 'contact_recipient_email', 'contact_subjects', 'contact_success_msg', 'contact_autoreply_subject', 'contact_autoreply_body']);
 
           if (isset($_POST['smtp_pass']) && $_POST['smtp_pass'] !== '') {
-            update_option('smtp_pass', grinds_encrypt($_POST['smtp_pass']));
+            grinds_save_option('smtp_pass', grinds_encrypt($_POST['smtp_pass']));
           }
           $pdo->commit();
         } catch (Exception $e) {
@@ -1045,7 +1057,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           foreach ($scriptKeys as $k) {
             if (isset($_POST[$k])) {
               // Enable autoload
-              update_option($k, Routing::convertToDbUrl($_POST[$k]), 1);
+              grinds_save_option($k, Routing::convertToDbUrl($_POST[$k]), 1);
             }
           }
           if (isset($_POST['share_buttons'])) {
@@ -1064,7 +1076,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   'enabled' => !empty($btn['enabled'])
                 ];
               }
-              update_option('share_buttons', json_encode($sanitized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_IGNORE));
+              grinds_save_option('share_buttons', json_encode($sanitized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_IGNORE));
             }
           }
           $pdo->commit();
@@ -1082,19 +1094,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
           if (isset($_POST['backup_retention_limit'])) {
             $limit = (int)$_POST['backup_retention_limit'];
-            update_option('backup_retention_limit', $limit);
+            grinds_save_option('backup_retention_limit', $limit);
 
             grinds_rotate_backups('grinds_backup_', $limit);
             grinds_rotate_backups('auto_login_', $limit);
           }
           if (isset($_POST['login_backup_frequency'])) {
-            update_option('login_backup_frequency', Routing::getString($_POST, 'login_backup_frequency'));
+            grinds_save_option('login_backup_frequency', Routing::getString($_POST, 'login_backup_frequency'));
           }
           if (isset($_POST['auto_backup_limit_mb'])) {
-            update_option('auto_backup_limit_mb', (int)$_POST['auto_backup_limit_mb']);
+            grinds_save_option('auto_backup_limit_mb', (int)$_POST['auto_backup_limit_mb']);
           }
           if (isset($_POST['backup_zip_password'])) {
-            update_option('backup_zip_password', trim(Routing::getString($_POST, 'backup_zip_password')));
+            grinds_save_option('backup_zip_password', trim(Routing::getString($_POST, 'backup_zip_password')));
           }
           $pdo->commit();
         } catch (Exception $e) {
@@ -1151,17 +1163,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $maintenanceFile = ROOT_PATH . '/.maintenance';
 
         if (file_exists($source)) {
+          // Waiting for other requests must not end in a timeout halfway through
+          if (function_exists('grinds_set_high_load_mode')) {
+            grinds_set_high_load_mode();
+          }
+
           // Check if maintenance mode was already active
           $wasMaintenance = file_exists($maintenanceFile);
 
           // Enable maintenance mode to block new requests
           if (!$wasMaintenance) {
             file_put_contents($maintenanceFile, 'Restoring backup...');
+            // Reopen the site even if this request dies
+            register_shutdown_function(static function () use ($maintenanceFile): void {
+              if (@file_get_contents($maintenanceFile) === 'Restoring backup...') {
+                @unlink($maintenanceFile);
+              }
+            });
           }
 
+          $tempDest = $dest . '.tmp';
+          $tempDestWal = $dest . '-wal.tmp';
+          $tempDestShm = $dest . '-shm.tmp';
+          $tempSafety = $dest . '.bak.tmp';
+
           try {
-            // Flush WAL to DB before backup to ensure .bak is complete
-            $pdo->exec('PRAGMA wal_checkpoint(TRUNCATE)');
+            // 1. Stage every new file first, while the live database is still untouched
+            $stage = static function (string $from, string $to): bool {
+              return @copy($from, $to) && filesize($to) === filesize($from);
+            };
+            $hasWalBackup = file_exists($source . '-wal');
+            $hasShmBackup = file_exists($source . '-shm');
+            if (
+              !$stage($source, $tempDest) ||
+              ($hasWalBackup && !$stage($source . '-wal', $tempDestWal)) ||
+              ($hasShmBackup && !$stage($source . '-shm', $tempDestShm))
+            ) {
+              throw new Exception(_t('err_restore_failed') . ' (Failed to extract backup)');
+            }
+
+            // Move pending changes into the main file. A busy result means some are still only in the WAL.
+            $pdo->exec('PRAGMA busy_timeout = 5000');
+            $checkpoint = $pdo->query('PRAGMA wal_checkpoint(TRUNCATE)');
+            $isBusy = (int)$checkpoint->fetchColumn() !== 0;
+            $checkpoint = null;
+            if ($isBusy) {
+              throw new Exception(_t('err_restore_busy'));
+            }
 
             $pdo = null;
             unset($pdo);
@@ -1170,24 +1218,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (function_exists('gc_collect_cycles'))
               gc_collect_cycles();
             usleep(500000);
-            @copy($dest, $dest . '.bak');
-            grinds_force_unlink($dest . '-wal');
-            grinds_force_unlink($dest . '-shm');
 
-            // 1. Extract to temp file to prevent corruption on disk full
-            $tempDest = $dest . '.tmp';
-            if (!copy($source, $tempDest)) {
-              throw new Exception(_t('err_restore_failed') . ' (Failed to extract backup)');
+            // Keep the current database. Without this copy there is no way back.
+            if (!$stage($dest, $tempSafety) || is_dir($dest . '.bak') || !@rename($tempSafety, $dest . '.bak')) {
+              throw new Exception(_t('err_restore_safety_copy'));
             }
 
-            // Also copy associated WAL and SHM files if they exist (Fallback backup support)
-            $tempDestWal = $dest . '-wal.tmp';
-            $tempDestShm = $dest . '-shm.tmp';
-            $hasWalBackup = file_exists($source . '-wal');
-            $hasShmBackup = file_exists($source . '-shm');
-
-            if ($hasWalBackup) @copy($source . '-wal', $tempDestWal);
-            if ($hasShmBackup) @copy($source . '-shm', $tempDestShm);
+            // Another request saved in the meantime: the WAL holds data that is not in the copy
+            clearstatcache();
+            if (file_exists($dest . '-wal') && filesize($dest . '-wal') > 0) {
+              throw new Exception(_t('err_restore_busy'));
+            }
+            grinds_force_unlink($dest . '-wal');
+            grinds_force_unlink($dest . '-shm');
 
             // 2. Replace production DB (try rename, fallback to copy)
             $restored = @rename($tempDest, $dest);
@@ -1228,11 +1271,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               if (file_exists($dest . '.bak')) {
                 @copy($dest . '.bak', $dest);
               }
-              @unlink($tempDestWal);
-              @unlink($tempDestShm);
               throw new Exception(_t('err_restore_failed'));
             }
           } catch (Exception $e) {
+            foreach ([$tempDest, $tempDestWal, $tempDestShm, $tempSafety] as $leftover) {
+              if (is_file($leftover)) @unlink($leftover);
+            }
             if (!$wasMaintenance && file_exists($maintenanceFile)) {
               grinds_force_unlink($maintenanceFile);
             }

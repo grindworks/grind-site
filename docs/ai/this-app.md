@@ -50,6 +50,14 @@ Values, formats, past faults and reasons for this product. `AGENTS.md` is what t
 
 - **Escape at output, not only at save.** `grinds_sanitize_post_content_array()` only rewrites values containing `<` and URL keys, so `'` and `"` pass through. Every block or post value concatenated into HTML goes through `h()` or a whitelist: core `lib/BlockRenderer.php`, theme `<folder>_render_block()` and `theme/*/blocks/*.php` alike.
 - **`h()` does not double-encode.** A value that JavaScript reads back (`getAttribute`, `dataset`) arrives entity-decoded: insert it with `textContent`, never `innerHTML`. Values embedded in `<script>` use `json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP)`.
+- **Alpine attributes are JavaScript.** The browser decodes entities before Alpine runs the expression, so a value in `x-data` or `@click` goes in as `h(json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT))`, never as `'<?= h($v) ?>'`. JSON-LD uses the same flags in every theme.
+- **Blocks after `password_protect` are not public.** Any loop that reads blocks for meta tags, feeds, exports or a theme's own layout stops at that block.
+- **Whole-site downloads** (database, `config.php`) need `manage_settings` as well as `manage_tools`.
+- **A file counts as used** wherever a URL field can hold it. When a table gains one, add it to `getBulkFileUsage()`, the unused-file scan and `admin/api/media_usage.php`; files not found there are deleted with their post.
+- **Release early database reads.** Set the statement and the connection to null in code that runs before `lib/db.php`; an open statement blocks the switch to WAL mode for 30 seconds after a restore.
+- **Check every write that replaces something.** A full disk or a busy database returns `false` or a short file, not always an exception. Restore stages the new file, moves the WAL into the main file and makes the safety copy before it touches the live database, and stops if any of them fails. The updater compares each extracted file's size.
+- **Settings screens save with `grinds_save_option()`**, which stops on failure. `update_option()` only returns `false`; use it alone for caches.
+- **Mail to an address a visitor typed** is limited in `SimpleMailer::send()` (5 an hour per client, 30 per site; filter `grinds_visitor_mail_limits`). Mail to the site's own addresses is not limited.
 - **Authorization comes from the database.** `require_login()` reloads role and permissions on every request. Never trust a role cached elsewhere in `$_SESSION`.
 - **Outbound HTTP** only through `grinds_fetch_url()` / `grinds_download_file()`. Downloads pass `block_private_ip => true`, which resolves DNS in PHP and pins every redirect hop. Never call `curl_*` or `file_get_contents()` on remote URLs directly.
 - **Host-derived caches:** `BASE_URL` comes from the Host header, so every cache file built from it must include the base URL in its key.

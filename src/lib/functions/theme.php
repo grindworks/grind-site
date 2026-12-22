@@ -203,7 +203,15 @@ function _theme_generate_ogp_image(array $pageData, bool &$isFallback = false): 
         $contentData = $pageData['post']['content_decoded'] ?? json_decode($rawContent, true);
 
         if (is_array($contentData) && !empty($contentData['blocks'])) {
-            $images = BlockRenderer::extractImages($contentData['blocks']);
+            // Blocks after the password block are not public
+            $publicBlocks = [];
+            foreach ($contentData['blocks'] as $block) {
+                if (($block['type'] ?? '') === 'password_protect') {
+                    break;
+                }
+                $publicBlocks[] = $block;
+            }
+            $images = BlockRenderer::extractImages($publicBlocks);
             if (!empty($images)) {
                 foreach ($images as $imgCandidate) {
                     $ext = strtolower(pathinfo((string)parse_url($imgCandidate, PHP_URL_PATH), PATHINFO_EXTENSION));

@@ -12,6 +12,10 @@ $targetBlock = null;
 
 if (isset($postContent['blocks']) && is_array($postContent['blocks'])) {
     foreach ($postContent['blocks'] as $block) {
+        // Blocks after the password block are not public
+        if (($block['type'] ?? '') === 'password_protect') {
+            break;
+        }
         if (($block['type'] ?? '') === 'embed') {
             $targetBlock = $block;
             break;

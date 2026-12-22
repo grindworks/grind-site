@@ -180,10 +180,11 @@ if (!isset($backups)) {
           return json;
       }
     }">
+    <?php if (current_user_can('manage_tools')): // Both downloads also need tools access ?>
     <div class="flex flex-col divide-y divide-theme-primary/10">
       <!-- Full Backup Section -->
-      <div class="flex md:flex-row flex-col justify-between items-start gap-6 p-6">
-        <div class="flex-1">
+      <div class="flex md:flex-row flex-col flex-wrap justify-between items-start gap-6 p-6">
+        <div class="flex-1" style="min-width: 14rem;">
           <h4 class="flex items-center gap-2 mb-2 font-bold text-theme-primary text-lg">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <use href="<?= grinds_asset_url('assets/img/sprite.svg') ?>#outline-archive-box"></use>
@@ -228,8 +229,8 @@ if (!isset($backups)) {
       </div>
 
       <!-- Markdown Export Section -->
-      <div class="flex md:flex-row flex-col justify-between items-start gap-6 p-6 bg-theme-surface/50">
-        <div class="flex-1">
+      <div class="flex md:flex-row flex-col flex-wrap justify-between items-start gap-6 p-6 bg-theme-surface/50">
+        <div class="flex-1" style="min-width: 14rem;">
           <h4 class="flex items-center gap-2 mb-2 font-bold text-theme-primary text-lg">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <use href="<?= grinds_asset_url('assets/img/sprite.svg') ?>#outline-document-text"></use>
@@ -272,6 +273,7 @@ if (!isset($backups)) {
         </div>
       </div>
     </div>
+    <?php endif; ?>
 
     <!-- ZIP Encryption Settings -->
     <div class="bg-theme-primary/10 px-6 py-4 border-t border-theme-primary/20">

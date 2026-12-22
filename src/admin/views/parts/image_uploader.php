@@ -27,7 +27,7 @@ $previewUrl = get_media_url($value);
 ?>
 
 <div x-data="{
-    previewUrl: '<?= h($previewUrl) ?>',
+    previewUrl: <?= h(json_encode((string)$previewUrl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE)) ?>,
     isDeleted: false,
     handleFile(e) {
         const file = e.target.files[0];

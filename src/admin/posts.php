@@ -90,13 +90,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
       }
 
+      // Remember where the post was listed, so pages it leaves are cleared too
+      $oldPost = null;
+      $oldTagSlugs = [];
+      if ($action === 'edit' && $id) {
+        $stmtOld = $pdo->prepare("SELECT slug, status, category_id FROM posts WHERE id = ?");
+        $stmtOld->execute([$id]);
+        $oldPost = $stmtOld->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        $stmtOldTags = $pdo->prepare("SELECT t.slug FROM tags t JOIN post_tags pt ON pt.tag_id = t.id WHERE pt.post_id = ?");
+        $stmtOldTags->execute([$id]);
+        $oldTagSlugs = $stmtOldTags->fetchAll(PDO::FETCH_COLUMN);
+      }
+
       $result = grinds_save_post($pdo, $_POST, $_FILES, $action, $id);
       $postId = $result['id'];
       $finalSlug = $result['slug'];
 
       set_flash(_t('msg_post_saved'));
 
-      if (function_exists('grinds_clear_specific_cache')) {
+      // A page that was renamed, moved or unpublished can be linked from anywhere, as with a deleted one
+      $leftOldPlace = $oldPost && (
+        $oldPost['slug'] !== $finalSlug ||
+        $oldPost['status'] !== ($_POST['status'] ?? 'draft') ||
+        (int)$oldPost['category_id'] !== (int)($_POST['category_id'] ?? 0)
+      );
+
+      if ($leftOldPlace && function_exists('clear_page_cache')) {
+        clear_page_cache();
+      } elseif (function_exists('grinds_clear_specific_cache')) {
         $targetsToClear = [
           'home',
           $finalSlug
@@ -110,7 +132,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           }
         }
 
-        // Clear tag pages
+        // Clear tag pages, including those of removed tags
+        foreach ($oldTagSlugs as $oldTagSlug) {
+          $targetsToClear[] = 'tag_' . $oldTagSlug;
+        }
         if (!empty($_POST['tags'])) {
           $tags = explode(',', $_POST['tags']);
           foreach ($tags as $tag) {

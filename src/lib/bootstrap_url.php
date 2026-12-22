@@ -97,6 +97,8 @@ if (php_sapi_name() === 'cli') {
                 $stmt = $tempPdo->query("SELECT value FROM settings WHERE key = 'system_base_url'");
                 if ($stmt) {
                     $dbUrl = $stmt->fetchColumn();
+                    // An open statement keeps the database read-locked, so release both before leaving.
+                    $stmt = $tempPdo = null;
                     if ($dbUrl) {
                         define('BASE_URL', rtrim($dbUrl, '/'));
                         return;
@@ -124,9 +126,10 @@ if (!defined('TRUST_PROXIES') && defined('DB_FILE')) {
                 $val = $stmt->fetchColumn();
                 define('TRUST_PROXIES', (bool)$val);
             }
-            unset($tempPdo);
         } catch (Exception $e) {
         }
+        // An open statement keeps the database read-locked and stalls the switch to WAL mode in db.php.
+        $stmt = $tempPdo = null;
     }
 }
 

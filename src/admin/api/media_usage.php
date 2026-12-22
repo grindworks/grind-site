@@ -126,16 +126,20 @@ try {
   // Banners
   $whereClause = [];
   $execParams = [];
-  foreach (['image_url', 'html_code'] as $col) {
+  foreach (['image_url', 'link_url', 'html_code'] as $col) {
     foreach ($searchParams as $sp) {
       $whereClause[] = "$col LIKE ? ESCAPE '\\'";
       $execParams[] = $sp;
     }
   }
-  $stmt = $pdo->prepare("SELECT id, image_url, html_code FROM banners WHERE " . implode(' OR ', $whereClause));
+  $stmt = $pdo->prepare("SELECT id, image_url, link_url, html_code FROM banners WHERE " . implode(' OR ', $whereClause));
   $stmt->execute($execParams);
   while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    if ($isPathInContent((string)$row['image_url'], $path) || $isPathInContent((string)($row['html_code'] ?? ''), $path)) {
+    if (
+      $isPathInContent((string)$row['image_url'], $path) ||
+      $isPathInContent((string)($row['link_url'] ?? ''), $path) ||
+      $isPathInContent((string)($row['html_code'] ?? ''), $path)
+    ) {
       $usageDetails[] = [
         'type' => 'banner',
         'id' => $row['id'],

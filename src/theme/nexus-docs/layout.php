@@ -55,7 +55,7 @@ $searchIndexJson = json_encode($searchIndex, JSON_UNESCAPED_UNICODE);
 <body class="preload-transitions bg-zinc-50 text-zinc-900 flex flex-col min-h-screen" x-data="{
     mobileMenuOpen: false,
     searchOpen: false,
-    searchQuery: '<?= h($_GET['q'] ?? '') ?>',
+    searchQuery: <?= h(json_encode(is_string($_GET['q'] ?? null) ? $_GET['q'] : '', JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE)) ?>,
     searchIndex: <?= h($searchIndexJson) ?>,
     get searchResults() {
         if (this.searchQuery.trim() === '') return [];
