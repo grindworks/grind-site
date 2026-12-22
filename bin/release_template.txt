@@ -18,7 +18,7 @@ This release fixes plugins that did not run on public pages, and links in export
 >
 > **Plugins you edited are not replaced.** This includes Basic Auth with your own passwords. The **Plugins** page shows "A newer bundled version is available" for them, with the steps to switch to the new file. Plugins you did not edit are updated automatically.
 >
-> **If you publish a site made with Static Site Export,** export it again after updating and upload the new files.
+> **If you publish a site made with Static Site Export,** run a **"Full Export"** after updating and upload all the new files. A "Differential Export" rebuilds only some of the pages, so old links would remain in the others.
 
 ### 🔌 Plugins
 - **Public pages and admin requests:** Enabled plugins now run on public pages, feeds and the REST API, and on the background requests of the admin panel. Before, Maintenance Mode, Basic Auth and Rate Limiter had no effect on public pages.
@@ -52,7 +52,7 @@ This release fixes plugins that did not run on public pages, and links in export
 >
 > **編集したプラグインは置き換えられません。** 独自のパスワードを設定した Basic 認証も該当します。**「プラグイン」** 画面に「同梱の新しいバージョンがあります」と表示されるので、案内に沿って新しいファイルに切り替えてください。編集していないプラグインは自動で更新されます。
 >
-> **静的書き出しで作ったサイトを公開している場合**は、更新後にもう一度書き出して、新しいファイルをアップロードしてください。
+> **静的書き出しで作ったサイトを公開している場合**は、更新後に **「フル書き出し」** を実行し、新しいファイルをすべてアップロードしてください。差分書き出しでは一部のページしか作り直されないため、残りのページに古いリンクが残ります。
 
 ### 🔌 プラグイン
 - **公開ページと管理画面の通信:** 有効なプラグインが、公開ページ、フィード、REST API、管理画面が裏側で行う通信でも動くようになりました。これまで、メンテナンスモード、Basic 認証、アクセス回数の制限（Rate Limiter）は公開ページで効果がありませんでした。
