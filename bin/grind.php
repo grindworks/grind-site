@@ -735,6 +735,7 @@ function handlePluginToggle(array $args, string $srcPath, string $mode): void
         }
 
         if (@rename($inactivePath, $activePath)) {
+            if (function_exists('clear_page_cache')) clear_page_cache();
             echo ConsoleColor::green("✓ Plugin '{$activeName}' enabled successfully.\n");
         } else {
             echo ConsoleColor::red("✗ Failed to enable plugin. Check file permissions for the 'plugins' directory.\n");
@@ -751,6 +752,7 @@ function handlePluginToggle(array $args, string $srcPath, string $mode): void
         }
 
         if (@rename($activePath, $inactivePath)) {
+            if (function_exists('clear_page_cache')) clear_page_cache();
             echo ConsoleColor::green("✓ Plugin '{$activeName}' disabled successfully.\n");
         } else {
             echo ConsoleColor::red("✗ Failed to disable plugin. Check file permissions for the 'plugins' directory.\n");
@@ -1016,6 +1018,7 @@ function handleSsgBuild(array $args, string $srcPath): void
     // SSG environment definitions
     if (!defined('GRINDS_IS_SSG')) define('GRINDS_IS_SSG', true);
     require_once $srcPath . '/lib/front.php';
+    require_once $srcPath . '/lib/functions/plugins.php';
     require_once $srcPath . '/lib/GrindsSSG.php';
 
     $pdo = App::db();

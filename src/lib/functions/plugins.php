@@ -7,6 +7,33 @@
 if (!defined('GRINDS_APP')) exit;
 
 /**
+ * Fill PHP_AUTH_USER and PHP_AUTH_PW from the Authorization header.
+ *
+ * Under Apache with CGI / FastCGI, PHP does not set them by itself: the header arrives
+ * only as an environment variable, with a REDIRECT_ prefix for each internal redirect.
+ */
+if (!function_exists('grinds_restore_basic_auth')) {
+    function grinds_restore_basic_auth(): void
+    {
+        if (isset($_SERVER['PHP_AUTH_USER'])) {
+            return;
+        }
+        foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION', 'REDIRECT_REDIRECT_HTTP_AUTHORIZATION'] as $key) {
+            $header = $_SERVER[$key] ?? '';
+            if (!is_string($header) || !preg_match('/^Basic\s+([A-Za-z0-9+\/=]+)$/i', trim($header), $match)) {
+                continue;
+            }
+            $decoded = base64_decode($match[1], true);
+            if ($decoded === false || !str_contains($decoded, ':')) {
+                return;
+            }
+            [$_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']] = explode(':', $decoded, 2);
+            return;
+        }
+    }
+}
+
+/**
  * Parse plugin metadata from file header.
  *
  * @param string $plugin_file
@@ -212,6 +239,8 @@ if (!function_exists('grinds_sync_bundled_plugins')) {
         return $edited;
     }
 }
+
+grinds_restore_basic_auth();
 
 (function () {
     $pluginDir = ROOT_PATH . '/plugins';

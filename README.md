@@ -1,4 +1,4 @@
-# GrindSite Core v1.8.2
+# GrindSite Core v1.8.3
 
 ![GrindSite Core](./grind-site.jpg)
 
@@ -10,7 +10,7 @@
 [![PHP Version](https://img.shields.io/badge/php-8.3%2B-blue.svg)](https://www.php.net/)
 [![Database](https://img.shields.io/badge/database-SQLite_3-blue.svg)](#-key-features)
 [![License](https://img.shields.io/badge/license-Free_(EULA)-green.svg)](#-license--support-policy)
-[![Version](https://img.shields.io/badge/version-1.8.2-blue.svg)](https://github.com/grindworks/grind-site/releases)
+[![Version](https://img.shields.io/badge/version-1.8.3-blue.svg)](https://github.com/grindworks/grind-site/releases)
 
 ---
 
@@ -47,15 +47,15 @@ Paste content directly from **ChatGPT, Claude, or Gemini**. Drop images from **M
   - **Content Protection:** Secure specific content blocks with AES-256 encrypted passwords.
   - **Extensible:** A powerful plugin system and REST API allow for headless or extended functionality.
 - **Secure:** Admin panel protected by robust authentication, CSRF checks, and an optional **Two-Factor Authentication (2FA)** plugin.
-- **Enterprise Security:** Includes optional Institutional Grade plugins for Strict Session Management (anti-hijacking) and Immutable Audit Logging.
+- **Session & Audit Plugins:** Optional bundled plugins tie each admin session to its IP address and browser, and append logins, post changes, and settings updates to a log file.
 - **Spam & DoS Protection:** Built-in lightweight Rate Limiting plugin protects your APIs and contact forms without database locks.
 - **Monetization Ready:** Beautiful Amazon, eBay, and Rakuten Affiliate product card shortcodes supported out of the box via bundled plugins.
 
 ### 📦 Installation
 
-1. Download the latest source code (ZIP) from the **[Releases](https://github.com/grindworks/grind-site/releases)** page or "Code > Download ZIP".
-2. **Important:** Upload **only the contents of the `src` folder** to your web server's public directory.
-   _(Do not upload the `tools` folder or `README.md` to your public server.)_
+1. Download `grindsite-vX.Y.Z.zip` from the **[Releases](https://github.com/grindworks/grind-site/releases)** page and extract it.
+2. Upload the extracted files to your web server's public directory as they are.
+   _(If you downloaded the source code instead ("Source code" or "Code > Download ZIP"), upload **only the contents of its `src` folder**.)_
 3. Access the site URL in your browser.
 4. The installer will launch automatically. Follow the instructions to set up your admin account.
 
@@ -164,7 +164,7 @@ GrindSite Core works simply by moving files, but please follow these steps when 
 
 ### 💻 CLI Tool (For Developers)
 
-GrindSite Core includes a built-in command-line tool for local development or SSH environments.
+The GitHub source includes a command-line tool for local development or SSH environments. It is not in the release zip.
 
 ```bash
 # Show system status
@@ -354,7 +354,7 @@ server {
 
 ### 📂 Directory Structure
 
-The structure of the GitHub repository is as follows. Please upload **only the contents of the `src` folder** to your server.
+The structure of the GitHub repository is as follows. The release zip (`grindsite-vX.Y.Z.zip`) holds only the contents of the `src` folder, so it has no `src` folder and no CLI tool.
 
 ```text
 grind-site/
@@ -411,15 +411,15 @@ GrindSite Coreは、現代のコンテンツ制作者のワークフローのた
   - **コンテンツ保護:** AES-256暗号化によるパスワード保護ブロックで、特定のコンテンツを安全に保護します。
   - **高い拡張性:** 強力なプラグインシステムとREST APIにより、ヘッドレス運用や機能拡張が可能です。
 - **高セキュリティ:** 強固な認証、CSRF対策に加え、オプションの**2要素認証 (2FA)**プラグインで管理画面を保護。
-- **エンタープライズ・セキュリティ:** セッションハイジャックを防止する厳格なセッション管理や、全操作履歴を記録する監査ログなどのプラグイン（金融・公的機関レベル）を標準同梱。
+- **セッション管理・監査ログ:** 管理画面のセッションをIPアドレスとブラウザに結び付けるプラグインと、ログイン・記事の変更・設定の変更をログファイルに追記するプラグインを同梱。必要に応じて有効にできます。
 - **スパム・DoS攻撃防御:** APIやお問い合わせフォームを保護する、DBをロックしない軽量なファイルベースのレートリミットプラグインを同梱。
 - **収益化対応:** Amazon、eBay、および楽天アフィリエイトの美しい商品カードを生成できるショートコードプラグインを標準同梱。
 
 ### 📦 インストール方法
 
-1. GitHub の **[Releases](https://github.com/grindworks/grind-site/releases)** または「Code > Download ZIP」から最新版をダウンロードします。
-2. **【重要】** `src` フォルダの中身**だけ**を、サーバーの公開ディレクトリにアップロードしてください。
-   _（`tools` フォルダやこの `README.md` はサーバーに上げないでください）_
+1. GitHub の **[Releases](https://github.com/grindworks/grind-site/releases)** から `grindsite-vX.Y.Z.zip` をダウンロードし、解凍します。
+2. 解凍したファイルを、そのままサーバーの公開ディレクトリにアップロードします。
+   _（「Source code」や「Code > Download ZIP」でソースコードをダウンロードした場合は、`src` フォルダの中身**だけ**をアップロードしてください）_
 3. ブラウザでその URL にアクセスします。
 4. インストーラーが起動するので、画面の指示に従って管理者アカウントを作成してください。
 
@@ -526,7 +526,7 @@ GrindSite Core はファイルを移動するだけで動作しますが、移�
 
 ### 💻 CLI ツール (開発者向け)
 
-GrindSite Coreには、ローカル開発やSSH環境で利用できるコマンドラインツールが組み込まれています。
+GitHub のソースには、ローカル開発やSSH環境で利用できるコマンドラインツールが含まれています。リリースの zip には含まれません。
 
 ```bash
 # システムステータスの表示
@@ -706,7 +706,7 @@ server {
 
 ### 📂 ディレクトリ構成
 
-GitHub リポジトリの構成は以下のようになっています。サーバーには `src` の中身のみをアップロードしてください。
+GitHub リポジトリの構成は以下のようになっています。リリースの zip（`grindsite-vX.Y.Z.zip`）は `src` の中身だけなので、`src` フォルダと CLI ツールは含まれません。
 
 ```text
 grind-site/

@@ -1,7 +1,7 @@
 {
-  "version": "1.8.2",
+  "version": "1.8.3",
   "release_date": "2026-12-22",
-  "message": "Security and Data Safety",
-  "download_url": "https://github.com/grindworks/grind-site/releases/download/v1.8.2/grindsite-v1.8.2.zip",
-  "sha256": "0ec76bc7b56512c85103a2f29b1154b28588745d17978cfaf82727a662081e60"
+  "message": "Plugin and Static Export Fixes",
+  "download_url": "https://github.com/grindworks/grind-site/releases/download/v1.8.3/grindsite-v1.8.3.zip",
+  "sha256": "accca68d292b9bf30d04fb6615b1209b6dbd049c261dc1aadf2f06cb8836bd2f"
 }

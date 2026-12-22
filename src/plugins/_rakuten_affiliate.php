@@ -164,6 +164,9 @@ add_action('grinds_init', function () {
     $isAdminArea = str_contains($requestPath, '/admin/') || str_contains($scriptName, '/admin/');
 
     if ($isAdminArea && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rakuten_affiliate_id_action'])) {
+        // This hook also runs before login, so accept changes only from a logged-in user
+        // このフックはログイン前にも実行されるため、ログイン中のユーザーからの変更だけを受け付ける
+        if (!class_exists('App') || !App::user()) return;
         if (!function_exists('validate_csrf_token') || !validate_csrf_token($_POST['csrf_token'] ?? '')) {
             die('Security Error: Invalid CSRF token.');
         }
@@ -173,7 +176,7 @@ add_action('grinds_init', function () {
         header("Location: " . $_SERVER['REQUEST_URI']);
         exit;
     }
-});
+}, 20);
 
 // 3. Add button to toolbar
 add_action('grinds_admin_toolbar', function () {

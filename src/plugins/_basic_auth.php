@@ -10,11 +10,15 @@
  * Adds Basic Authentication to the entire site or specific pages.
  * To enable this, rename this file to "basic_auth.php" (remove the underscore)
  * and set up your users in the $valid_users array.
+ * If the correct password is refused, add this line to .htaccess in the site folder:
+ * SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
  *
  * [Japanese]
  * サイト全体、または特定のページにBasic認証（簡易的なID/パスワード制限）を追加します。
  * 有効にするには、ファイル名の先頭の "_" (アンダースコア) を削除し、
  * $valid_users にユーザー名とパスワードを設定してください。
+ * 正しいパスワードでも認証されない場合は、サイトのフォルダの .htaccess に次の行を追加してください。
+ * SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
  */
 if (!defined('GRINDS_APP')) exit;
 
@@ -65,5 +69,11 @@ add_action('grinds_init', function () {
             die('Unauthorized / 認証に失敗しました。正しいIDとパスワードを入力してください。'
                 . ' (Site owner: set your own passwords in $valid_users in plugins/basic_auth.php / サイト管理者の方: plugins/basic_auth.php の $valid_users に独自のパスワードを設定してください)');
         }
+
+        // Keep protected pages out of shared caches such as a CDN
+        // 保護したページを CDN などの共有キャッシュに残さないようにします
+        header_register_callback(function () {
+            header('Cache-Control: private, no-store');
+        });
     }
 });

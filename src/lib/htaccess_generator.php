@@ -71,6 +71,12 @@ DirectoryIndex index.php index.html
 {$headersBlock}
 </IfModule>
 
+# Pass the Authorization header to PHP (CGI / FastCGI servers drop it).
+# Needed by the Basic Auth plugin.
+<IfModule mod_setenvif.c>
+    SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=\$1
+</IfModule>
+
 # ----------------------------------------------------------------------
 # 2. Access Control
 # ----------------------------------------------------------------------

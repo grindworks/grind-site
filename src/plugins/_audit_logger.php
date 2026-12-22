@@ -7,14 +7,14 @@
  * Version: 1.0.0
  *
  * [English]
- * Audit Trail Logger (Institutional Grade).
- * - Records all critical administrative actions (Logins, Post changes, Deletions, Settings updates).
- * - Saves logs to data/logs/audit.log in an immutable-style format.
+ * Audit log for the admin area.
+ * - Records logins, logouts, changes to posts (save, trash, restore, delete) and settings updates (item names only, not values).
+ * - Appends to data/logs/audit.log. The file is not protected against editing by someone with access to the server.
  *
  * [Japanese]
- * 監査ログ記録プラグイン（金融・公的機関レベル）。
- * - ログイン、記事の作成・更新・削除、設定変更などのすべての重要な管理者操作を記録します。
- * - ログはデータディレクトリ（data/logs/audit.log）に追記型で安全に保存されます。
+ * 管理画面の操作を記録する監査ログプラグインです。
+ * - ログイン、ログアウト、記事の変更（保存・ゴミ箱への移動・復元・削除）、設定の変更（項目名のみ。値は記録しません）を記録します。
+ * - data/logs/audit.log に追記します。サーバーにアクセスできる人によるファイルの書き換えは防げません。
  */
 if (!defined('GRINDS_APP')) exit;
 

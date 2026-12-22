@@ -23,15 +23,12 @@ add_action('grinds_init', function () {
     // easter_egg.php で使用されている App クラスを利用します
     $isLoggedIn = class_exists('App') && App::user() !== null;
 
-    // Get the current request URI
-    // 現在のリクエストURIを取得
-    $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-
-    $path = parse_url($requestUri, PHP_URL_PATH) ?? '';
-
-    // 2. Exclude admin areas and login pages from maintenance mode
-    // 2. 管理画面やログインページはメンテナンスモードから除外する
-    $isAdminArea = str_contains($path, '/admin/') || str_ends_with($path, 'login.php');
+    // 2. Exclude the admin area (including the login page) from maintenance mode.
+    // It is detected from the running script, not from the URL a visitor typed.
+    // 2. 管理画面（ログインページを含む）はメンテナンスモードから除外する
+    // 訪問者が入力したURLではなく、実行中のスクリプトで判定します
+    $scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $isAdminArea = str_contains($scriptName, '/admin/');
 
     // 3. If not logged in and not in the admin area, show maintenance screen
     // 3. 未ログインかつ管理画面へのアクセスでなければ、メンテナンス画面を表示

@@ -193,6 +193,9 @@ add_action('grinds_init', function () {
     // Receive POST request from the modal and save securely to GrindSite Core DB
     // モーダルからのPOSTリクエストを受け取り、GrindSite CoreのDBに安全に保存する
     if ($isAdminArea && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['amazon_tracking_id_action'])) {
+        // This hook also runs before login, so accept changes only from a logged-in user
+        // このフックはログイン前にも実行されるため、ログイン中のユーザーからの変更だけを受け付ける
+        if (!class_exists('App') || !App::user()) return;
         if (!function_exists('validate_csrf_token') || !validate_csrf_token($_POST['csrf_token'] ?? '')) {
             die('Security Error: Invalid CSRF token.');
         }
@@ -208,7 +211,7 @@ add_action('grinds_init', function () {
         header("Location: " . $_SERVER['REQUEST_URI']);
         exit;
     }
-});
+}, 20);
 
 // 3. Add button to toolbar (Using specific hook)
 // 3. ツールバーにボタンを追加（専用フックを使用）

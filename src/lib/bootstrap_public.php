@@ -36,4 +36,10 @@ if (function_exists('init_system')) {
     init_system();
 }
 
+// Fire on web requests only: the CLI and the static export include these files while building
+if (PHP_SAPI !== 'cli' && !defined('GRINDS_IS_SSG')) {
+    do_action('grinds_init');
+}
+define('GRINDS_SYSTEM_INIT_DONE', true);
+
 return true;

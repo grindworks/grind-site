@@ -1,75 +1,67 @@
 Release title
-v1.8.2 - Security and Data Safety
+v1.8.3 - Plugin and Static Export Fixes
 
 Release notes
-This release fixes security issues and two ways to lose data found in an audit of v1.8.1: files used only by a banner link could be deleted, and a failed database restore could lose recent changes. We recommend updating all sites.
+This release fixes plugins that did not run on public pages, and links in exported static sites that pointed back to the CMS. We recommend updating all sites. **Please read the notes below before you update.**
 
 > [!IMPORTANT]
-> **An update is performed by the version that is currently installed.** The change listed under "Updater" takes effect from your next update after this one.
+> **Enabled plugins now also run on public pages.** Until now some of them were shown as active on the **Plugins** page but had no effect on visitors. Before you update, open **Plugins** in the admin panel and disable any you do not need:
+> - **Maintenance Mode:** If it is still enabled, visitors see the maintenance page as soon as you update.
+> - **Basic Auth:** If it is still enabled, visitors are asked for a password as soon as you update. The sample passwords in the file are never accepted, so set your own.
 >
-> **Theme files are updated only when themes are allowed to update:**
-> - **From v1.7.4 or later:** Leave **"Do not update themes and skins"** unchecked (the default). Theme files that change are saved to `data/theme_backups/<date_time>/` first.
-> - **From v1.7.3 or earlier:** The option is labeled **"Do not update/add themes and skins"** and is **checked** by default. While it is checked, the theme changes below are not applied. If you uncheck it, all bundled themes and skins are overwritten without saving copies, and deleted ones are restored, so copy any bundled theme you edited first.
+> The admin panel stays reachable in both cases, so you can also disable them after updating.
 >
-> If you keep themes from updating, replace these files with the ones in `grindsite-v1.8.2.zip` (skip any theme you deleted, and re-apply your own edits):
-> - **Security fix:** `theme/classic/layout.php`, `theme/corporate/layout.php`, `theme/marketing/layout.php`, `theme/neo-minimalist/layout.php`, `theme/nexus-docs/layout.php`, `theme/fullscreen_presentation/layout.php`, `theme/fullscreen_presentation/single.php`
-> - Other changes: `theme/corporate/parts/hero.php`
+> **If you use Basic Auth and the correct password is refused** (Apache with CGI / FastCGI), add this line to `.htaccess` in the site folder. Updates never change your `.htaccess`:
+> ```
+> SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+> ```
 >
-> **If you made your own theme by duplicating a bundled one, it is never updated.** Apply the same changes to your copy.
+> **Plugins you edited are not replaced.** This includes Basic Auth with your own passwords. The **Plugins** page shows "A newer bundled version is available" for them, with the steps to switch to the new file. Plugins you did not edit are updated automatically.
+>
+> **If you publish a site made with Static Site Export,** export it again after updating and upload the new files.
 
-### 🔒 Security
-- **Search in the Nexus Docs theme:** The search word in the URL is now encoded for the script that uses it, so a crafted link can no longer run script in a visitor's browser.
-- **Structured data (JSON-LD) in the Classic, Corporate, Marketing and Neo-minimalist themes, and image fields in the post editor:** Values are now encoded for scripts, so a user who can edit posts can no longer run script in the browser of an administrator.
-- **Full backup download:** The package contains the whole database and `config.php`, so it now needs permission to manage settings as well as **"Tools Access"**. An editor with only one of the two can no longer download it, and the two download buttons on **Settings → Backup** are shown only to users who can use them.
-- **Password-protected posts:** Content after the password block could still appear in the page's social image, author details, RSS and `llms-full.txt`, and in the Fullscreen Presentation theme. It is no longer shown there.
-- **Contact form auto-reply:** Auto-replies are now limited to 5 per hour for each client IP and 30 per hour for the site, so the form cannot be used to send bulk mail. Inquiries are always delivered to you, even over the limit. Developers can change the limits with the `grinds_visitor_mail_limits` filter.
+### 🔌 Plugins
+- **Public pages and admin requests:** Enabled plugins now run on public pages, feeds and the REST API, and on the background requests of the admin panel. Before, Maintenance Mode, Basic Auth and Rate Limiter had no effect on public pages.
+- **Basic Auth:** It now works on Apache with CGI / FastCGI (new installations need no extra step), and protected pages are no longer allowed to be stored in shared caches such as a CDN.
+- **Maintenance Mode:** All public addresses now show the maintenance page.
+- **Amazon, eBay and Rakuten Affiliate:** The affiliate ID can now be saved only by a logged-in user.
+- **Audit Logger and Strict Session:** The descriptions now say exactly what these plugins do.
 
-### 🛠️ Reliability
-- **Restoring a backup:** The restore now stops without changing anything, and shows the reason, if the database is in use or the safety copy of the current database cannot be made. Before, a restore that failed could lose changes made just before it. A restore that is interrupted no longer leaves the public site in maintenance mode.
-- **Slow pages after a restore or a move:** Every page could take about 30 seconds after restoring a backup. This no longer happens.
-- **Files linked from banners:** A file used only as a banner's link (for example a PDF) was treated as unused and could be deleted together with a post that also used it, or by the unused-files cleaner. Banner links now count as use, and so do menu links that end with an anchor or a query.
-- **Saving settings:** If settings cannot be saved, an error is shown instead of "Settings saved successfully."
-- **Page cache:** After you rename a post, move it to another category, remove a tag or return it to draft, the old pages no longer stay visible for up to an hour.
-- **Corporate theme:** Hero buttons set in the post editor are now displayed.
-- **Settings → Backup:** The download button is no longer cut off on narrower screens.
-
-### ⬆️ Updater (applies to updates performed by v1.8.2 or later)
-- If the disk fills up while the package is being extracted, the update stops before any site file is changed.
+### 📦 Static Site Export
+- **Links, images and icons:** They now point to the exported files. Since v1.6.0 they pointed to the address of the CMS, so an exported site did not work on its own.
+- **RSS, `llms.txt` and share buttons:** When **"Target URL"** is set, they now use the address of the exported site.
+- **Search results:** The "Read more" link no longer shows `&rarr;` as text.
 
 ---
 
 ## 🇯🇵 日本語 (Japanese)
 
-v1.8.1 の監査で見つかったセキュリティ上の問題と、データが失われる問題を2件修正しました（バナーのリンクだけで使っているファイルが削除される問題、データベースの復元に失敗すると直前の変更が失われる問題）。すべてのサイトで更新をおすすめします。
+プラグインが公開ページで動いていなかった問題と、静的書き出ししたサイトのリンクが元の CMS を指していた問題を修正しました。すべてのサイトで更新をおすすめします。**更新の前に、下記の注意を必ずお読みください。**
 
 > [!IMPORTANT]
-> **更新処理は、現在インストールされているバージョンが行います。** 下記「更新機能」の変更が有効になるのは、今回の次の更新からです。
+> **有効にしているプラグインが、公開ページでも動くようになります。** これまでは、**「プラグイン」** 画面で有効と表示されていても、訪問者には効果のないものがありました。更新の前に管理画面の **「プラグイン」** を開き、不要なものを無効にしてください。
+> - **メンテナンスモード:** 有効のままだと、更新した直後から訪問者にメンテナンス画面が表示されます。
+> - **Basic 認証:** 有効のままだと、更新した直後から訪問者にパスワードの入力が求められます。ファイルに書かれているサンプルのパスワードは使えないため、独自のパスワードを設定してください。
 >
-> **テーマのファイルは、テーマの更新を許可している場合にのみ更新されます。**
-> - **v1.7.4 以降から:** **「テーマとスキンを更新しない」** をチェックなし（初期状態）のままにしてください。変更されるテーマのファイルは、事前に `data/theme_backups/<日付_時刻>/` に保存されます。
-> - **v1.7.3 以前から:** オプション名は **「テーマとスキンを更新・追加しない」** で、初期状態で**チェックが入っています**。チェックが入ったままだと、下記のテーマの変更は適用されません。チェックを外すと、同梱テーマとスキンはすべて上書きされ（コピーは保存されません）、削除したものも復活します。同梱テーマを独自に変更している場合は、事前にコピーしておいてください。
+> どちらの場合も管理画面は開けるので、更新後に無効にすることもできます。
 >
-> テーマを更新しない場合は、次のファイルを `grindsite-v1.8.2.zip` 内の同じファイルで置き換えてください（削除済みのテーマは対応不要です。独自の変更は反映し直してください）。
-> - **セキュリティ修正:** `theme/classic/layout.php`、`theme/corporate/layout.php`、`theme/marketing/layout.php`、`theme/neo-minimalist/layout.php`、`theme/nexus-docs/layout.php`、`theme/fullscreen_presentation/layout.php`、`theme/fullscreen_presentation/single.php`
-> - その他の変更: `theme/corporate/parts/hero.php`
+> **Basic 認証で正しいパスワードを入力しても認証されない場合**（CGI / FastCGI で動く Apache）は、サイトのフォルダの `.htaccess` に次の行を追加してください。更新では `.htaccess` を変更しません。
+> ```
+> SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+> ```
 >
-> **同梱テーマを複製して作った独自のテーマは、更新されません。** 同じ変更を複製先にも反映してください。
+> **編集したプラグインは置き換えられません。** 独自のパスワードを設定した Basic 認証も該当します。**「プラグイン」** 画面に「同梱の新しいバージョンがあります」と表示されるので、案内に沿って新しいファイルに切り替えてください。編集していないプラグインは自動で更新されます。
+>
+> **静的書き出しで作ったサイトを公開している場合**は、更新後にもう一度書き出して、新しいファイルをアップロードしてください。
 
-### 🔒 セキュリティ
-- **Nexus Docs テーマの検索:** URL に含まれる検索語を、それを使うスクリプトに合わせてエンコードするようにしました。細工されたリンクから、閲覧者のブラウザでスクリプトが実行されることはなくなりました。
-- **Classic、Corporate、Marketing、Neo-minimalist テーマの構造化データ（JSON-LD）と、記事編集画面の画像欄:** 値をスクリプト用にエンコードするようにしました。記事を編集できるユーザーが、管理者のブラウザでスクリプトを実行させることはできなくなりました。
-- **フルバックアップのダウンロード:** データベース全体と `config.php` を含むため、**「ツール利用」** に加えて、設定を管理する権限も必要になりました。どちらか一方だけを持つ編集者はダウンロードできません。**「システム設定 → バックアップ」** の2つのダウンロードボタンは、使えるユーザーにだけ表示します。
-- **パスワード保護した記事:** パスワードブロックより後の内容が、SNS 用の画像、著者情報、RSS、`llms-full.txt`、Fullscreen Presentation テーマに表示されることがありました。表示されないようにしました。
-- **お問い合わせフォームの自動返信:** 大量のメール送信に使われないよう、自動返信を1時間あたり、接続元の IP アドレスごとに5通、サイト全体で30通までに制限しました。上限を超えても、お問い合わせは必ず届きます。開発者は `grinds_visitor_mail_limits` フィルターで上限を変更できます。
+### 🔌 プラグイン
+- **公開ページと管理画面の通信:** 有効なプラグインが、公開ページ、フィード、REST API、管理画面が裏側で行う通信でも動くようになりました。これまで、メンテナンスモード、Basic 認証、アクセス回数の制限（Rate Limiter）は公開ページで効果がありませんでした。
+- **Basic 認証:** CGI / FastCGI で動く Apache でも使えるようにしました（新規インストールでは追加の作業は不要です）。また、保護したページが CDN などの共有キャッシュに保存されないようにしました。
+- **メンテナンスモード:** 公開側のすべてのアドレスでメンテナンス画面を表示するようにしました。
+- **Amazon、eBay、楽天アフィリエイト:** アフィリエイト ID を保存できるのは、ログイン中のユーザーだけになりました。
+- **監査ログと厳格なセッション管理:** 説明文を、実際の動作に合わせて書き直しました。
 
-### 🛠️ 信頼性
-- **バックアップの復元:** データベースが使用中の場合や、現在のデータベースの控えを作成できない場合は、何も変更せずに中止し、理由を表示するようにしました。これまでは、復元に失敗すると直前の変更が失われることがありました。また、復元が途中で終了しても、公開サイトがメンテナンス表示のまま残らないようにしました。
-- **復元や移行の後にページが遅くなる問題:** バックアップの復元後、すべてのページの表示に約30秒かかることがありました。この問題を修正しました。
-- **バナーのリンク先のファイル:** バナーのリンク先としてだけ使っているファイル（PDF など）が未使用とみなされ、同じファイルを使う記事と一緒に、または未使用ファイルの整理で削除されることがありました。バナーのリンクも使用中として扱います。アンカーやクエリの付いたメニューのリンクも同様です。
-- **設定の保存:** 設定を保存できなかった場合に、「設定を保存しました。」ではなくエラーを表示するようにしました。
-- **ページキャッシュ:** 記事のスラッグやカテゴリーの変更、タグの削除、下書きへの変更をしたあと、古いページが最大1時間表示され続けることがなくなりました。
-- **Corporate テーマ:** 記事編集画面で設定したヒーローのボタンが表示されるようになりました。
-- **「システム設定 → バックアップ」:** 幅の狭い画面でダウンロードボタンが切れなくなりました。
-
-### ⬆️ 更新機能（v1.8.2 以降が行う更新に適用）
-- パッケージの展開中にディスクの空き容量がなくなった場合、サイトのファイルを変更する前に更新を中止するようにしました。
+### 📦 静的サイト書き出し
+- **リンク、画像、アイコン:** 書き出したファイルを指すようになりました。v1.6.0 以降は CMS のアドレスを指していたため、書き出したサイトが単独で動きませんでした。
+- **RSS、`llms.txt`、共有ボタン:** **「公開用URL」** を設定した場合、書き出したサイトのアドレスを使うようになりました。
+- **検索結果:** 「続きを読む」のリンクに `&rarr;` が文字のまま表示されることがなくなりました。

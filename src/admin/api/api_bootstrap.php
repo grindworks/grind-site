@@ -49,6 +49,9 @@ if (function_exists('_safe_session_start')) {
     _safe_session_start();
 }
 
+// Load user plugins after the session, auth and DB are ready
+require_once __DIR__ . '/../../lib/functions/plugins.php';
+
 // Initialize system (timezone, settings, etc.)
 if (!defined('GRINDS_SYSTEM_INIT_DONE')) {
     init_system();

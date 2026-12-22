@@ -147,12 +147,15 @@ add_action('grinds_init', function () {
     $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
     $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
     if ((str_contains($requestPath, '/admin/') || str_contains($scriptName, '/admin/')) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ebay_campaign_id_action'])) {
+        // This hook also runs before login, so accept changes only from a logged-in user
+        // このフックはログイン前にも実行されるため、ログイン中のユーザーからの変更だけを受け付ける
+        if (!class_exists('App') || !App::user()) return;
         if (!function_exists('validate_csrf_token') || !validate_csrf_token($_POST['csrf_token'] ?? '')) die('Security Error: Invalid CSRF token.');
         if (function_exists('update_option')) update_option('ebay_campaign_id', trim($_POST['new_ebay_id']));
         header("Location: " . $_SERVER['REQUEST_URI']);
         exit;
     }
-});
+}, 20);
 
 // 3. Add button to admin toolbar
 add_action('grinds_admin_toolbar', function () {

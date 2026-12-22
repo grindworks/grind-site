@@ -83,6 +83,9 @@ class FrontController
       generate_csrf_token();
     }
 
+    // Load user plugins after the session and DB are ready, before the page cache is served.
+    require_once __DIR__ . '/lib/functions/plugins.php';
+
     // Initialize system hooks and settings.
     if (!defined('GRINDS_SYSTEM_INIT_DONE')) {
       init_system();

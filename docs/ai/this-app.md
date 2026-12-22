@@ -63,6 +63,9 @@ Values, formats, past faults and reasons for this product. `AGENTS.md` is what t
 - **Host-derived caches:** `BASE_URL` comes from the Host header, so every cache file built from it must include the base URL in its key.
 - **Uploads:** never allow types a browser renders as active content (HTML, XML). SVG stays admin-only behind the sanitizer.
 - **Plugins on `grinds_init`** run before `admin/bootstrap.php`. Core functions that security plugins call must be loaded in `admin/bootstrap_base.php`.
+- **Every entry point that fires `grinds_init` loads `lib/functions/plugins.php` first**: `index.php`, `lib/bootstrap_public.php`, `admin/bootstrap_base.php` and `admin/api/api_bootstrap.php`. The CLI and the static export load plugins without firing it. `tools/check/check_plugin_loading.php` checks this.
+- **A plugin that saves something on `grinds_init`** checks the login itself: the hook also runs on the login page and on public pages. Detect the admin area from `SCRIPT_NAME`, not from the requested URL.
+- **`src/.htaccess` is not in Git or the ZIP.** The installer writes it from `lib/htaccess_generator.php`, and updates never change it: existing sites get a new rule only if their owner adds it, so say so in the release notes.
 - **Hyphenated theme folders:** GrindSite calls `<folder>_render_block()` with hyphens replaced by underscores (`neo-minimalist` → `neo_minimalist_render_block()`).
 
 ## 6. Updates & Releases

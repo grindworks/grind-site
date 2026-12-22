@@ -7,14 +7,14 @@
  * Version: 1.0.0
  *
  * [English]
- * Strict Session Management (Institutional Grade).
+ * Strict session management.
  * - Enforces IP and User-Agent binding to the session to prevent hijacking.
  * - Disallows concurrent logins for the same user account.
  *
  * Note: IP binding may cause frequent forced logouts on mobile networks where IP addresses change frequently.
  *
  * [Japanese]
- * 厳格なセッション管理プラグイン（金融・公的機関レベル）。
+ * 厳格なセッション管理プラグインです。
  * - ログイン中のIPアドレスやブラウザ(User-Agent)が変更された場合、ハイジャックとみなして強制ログアウトします。
  * - 同一ユーザーによる複数端末からの同時ログインを禁止します（後からログインした端末を優先し、古いセッションを破棄）。
  *

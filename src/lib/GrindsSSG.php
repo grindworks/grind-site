@@ -163,6 +163,7 @@ class GrindsSSG
                 require_once $this->rootDir . '/llms-full.php';
                 (new LlmsFullGenerator($this->pdo, $ssgBaseUrl, true))->generateToFile($filePath);
             }
+            $this->replaceLiveUrls($filePath, $ssgBaseUrl);
             return true;
         }
 
@@ -951,7 +952,8 @@ class GrindsSSG
 
         $searchConfigScript = '<script>window.grindsSearchConfig = ' . json_encode([
             'noResults' => $msgNoResult,
-            'readMore' => $msgReadMore,
+            // The search script inserts this as text, so entities such as &rarr; are decoded here
+            'readMore' => html_entity_decode((string)$msgReadMore, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'loadMore' => $msgLoadMore,
             'limit' => $searchResultLimit,
             'cacheBust' => (string)time(),
@@ -994,7 +996,30 @@ class GrindsSSG
             $llmsFullGen->generateToFile($this->exportDir . '/llms-full.txt');
         }
 
+        foreach (['sitemap.xml', 'rss.xml', 'llms.txt', 'llms-full.txt'] as $feed) {
+            $this->replaceLiveUrls($this->exportDir . '/' . $feed, $ssgBaseUrl);
+        }
+
         return ['success' => true];
+    }
+
+    /** Point links and images inside a generated feed at the address of the exported site. */
+    private function replaceLiveUrls(string $file, string $ssgBaseUrl): void
+    {
+        $liveBaseUrl = rtrim(resolve_url('/'), '/');
+        $ssgBaseUrl = rtrim($ssgBaseUrl, '/');
+        if ($ssgBaseUrl === '' || $liveBaseUrl === '' || $liveBaseUrl === $ssgBaseUrl || !is_file($file)) {
+            return;
+        }
+        $content = file_get_contents($file);
+        if ($content === false) {
+            return;
+        }
+        // Leave longer host names and other ports alone (example.com is not example.com.au)
+        $replaced = preg_replace('~' . preg_quote($liveBaseUrl, '~') . '(?![\w.:-])~', addcslashes($ssgBaseUrl, '\\$'), $content);
+        if (is_string($replaced) && $replaced !== $content) {
+            file_put_contents($file, $replaced);
+        }
     }
 
     private function stepFinalize()
@@ -1247,7 +1272,7 @@ class GrindsSSG
 
         $processUrl = function ($url) use ($liveBaseUrl, $depth, $config) {
             if (strpos($url, $liveBaseUrl) === 0 || (strpos($url, '/') === 0 && strpos($url, '//') !== 0) || strpos($url, 'page=') !== false) {
-                return function_exists('Routing::toRelative') ? Routing::toRelative($url, $depth) : $url;
+                return Routing::toRelative($url, $depth);
             }
             if (strpos($url, '//') === 0) return 'https:' . $url;
             return $url;
@@ -1311,8 +1336,20 @@ class GrindsSSG
             return $matches[0];
         }, $html);
 
+        // Point page addresses inside other links (share buttons, QR codes) at the exported site
+        $shareProdUrl = rtrim($config['base_url'] ?? '', '/');
+        if ($shareProdUrl !== '' && $liveBaseUrl !== '') {
+            $pattern = '/' . preg_quote(rawurlencode($liveBaseUrl), '/') . '((?:%2F|%3F|%23)[^&"\'\s<>]*+)?(?=[&"\'])/i';
+            $html = $safeReplaceCallback($pattern, function ($matches) use ($liveBaseUrl, $shareProdUrl) {
+                $path = Routing::toRelative($liveBaseUrl . rawurldecode($matches[1] ?? '/'), 0);
+                $path = preg_replace('~^\./~', '', $path);
+                $path = preg_replace('~^index\.html~', '', (string)$path);
+                return rawurlencode($shareProdUrl . '/' . ltrim((string)$path, '/'));
+            }, $html);
+        }
+
         // Convert href, src, and poster attribute paths and hide admin links
-        $html = $safeReplaceCallback('/<(a|img|script|link|video|audio|source|iframe)\b([^>]++)>/i', function ($matches) use ($processUrl, $safeReplaceCallback) {
+        $html = $safeReplaceCallback('/<(a|img|script|link|video|audio|source|iframe|use)\b([^>]++)>/i', function ($matches) use ($processUrl, $safeReplaceCallback) {
             $tagName = strtolower($matches[1]);
             $attributes = $matches[2];
 
@@ -1334,6 +1371,14 @@ class GrindsSSG
 
             return '<' . $tagName . ' ' . $attributes . '>';
         }, $html);
+
+        // Convert asset paths in inline scripts (KaTeX and Prism are loaded on demand from there)
+        if ($liveBaseUrl !== '') {
+            $assetPrefix = $depth > 0 ? str_repeat('../', $depth) : './';
+            $html = $safeReplaceCallback('/<script>([^<]*+)<\/script>/i', function ($matches) use ($liveBaseUrl, $assetPrefix) {
+                return '<script>' . str_replace($liveBaseUrl . '/assets/', $assetPrefix . 'assets/', $matches[1]) . '</script>';
+            }, $html);
+        }
 
         // Convert paths in srcset attributes
         $html = $safeReplaceCallback('/srcset\s*=\s*(["\'])([^"\']*+)\1/i', function ($matches) use ($processUrl) {
